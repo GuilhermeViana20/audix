@@ -384,11 +384,12 @@ function topoEquipamentos(folha, nomeSocial, legenda) {
     ], larguras, { bordas: SEM_BORDAS, recuo: -folga });
 }
 
-// DATA | HORA | um equipamento por coluna | ASSINATURA, com os dias da folha (1 a 16 ou 17 a 31) nas linhas
-function gradeEquipamentos(folha) {
+// DATA | HORA | um equipamento por coluna | ASSINATURA, com os dias da folha (1 a 16 ou 17 a 31) nas linhas.
+// `total` e `assinaturaPx` mudam quando a grade divide a folha com outra (um só equipamento).
+function gradeEquipamentos(folha, diasDaGrade = folha.dias, total = LARGURA, assinaturaPx = 170) {
     const quantidade = Math.max(1, folha.equipamentos.length);
-    const [data, hora, assinatura] = [larguraPx(50), larguraPx(70), larguraPx(170)];
-    const resto = LARGURA - data - hora - assinatura;
+    const [data, hora, assinatura] = [larguraPx(50), larguraPx(70), larguraPx(assinaturaPx)];
+    const resto = total - data - hora - assinatura;
     const cada = Math.floor(resto / quantidade);
     const largurasEquip = Array(quantidade).fill(cada);
     largurasEquip[quantidade - 1] += resto - cada * quantidade;
@@ -408,13 +409,33 @@ function gradeEquipamentos(folha) {
         nomes.map((nome, i) => celula(texto(nome, { tamanho: 11 }), { largura: largurasEquip[i] })),
         32, { cabecalho: true },
     );
-    const dias = (folha.dias ?? Array.from({ length: 31 }, (_, i) => i + 1)).map(dia => linhaTabela([
+    const dias = (diasDaGrade ?? Array.from({ length: 31 }, (_, i) => i + 1)).map(dia => linhaTabela([
         celula(texto(String(dia).padStart(2, '0'), fonte), { largura: data }),
         celula(new Paragraph({}), { largura: hora }),
         ...largurasEquip.map(l => celula(new Paragraph({}), { largura: l })),
         celula(new Paragraph({}), { largura: assinatura }),
     ], 26, { exata: true }));
     return tabela([cabecalho1, cabecalho2, ...dias], larguras);
+}
+
+// Um só equipamento: grades dos dias 1 a 16 e 17 a 31 lado a lado, numa tabela externa sem bordas
+// (mesmo esquema de folga do topo, para as linhas de grade do Word não cobrirem as bordas)
+function gradesLadoALado(folha) {
+    const vao = larguraPx(12);
+    const folga = twips(2);
+    const esquerda = Math.floor((LARGURA - vao) / 2);
+    const direita = LARGURA - vao - esquerda;
+    const fimDaCelula = () => new Paragraph({ spacing: { line: 20, lineRule: LineRuleType.EXACT }, children: [] });
+    const comFolga = { alinhamentoVertical: VerticalAlign.TOP, margemEsquerda: folga, margemDireita: folga, margemBaixo: folga };
+    const larguras = [esquerda + 2 * folga, vao - 2 * folga, direita + 2 * folga];
+    const [primeira, segunda] = folha.metades;
+    return tabela([
+        linhaTabela([
+            celula([gradeEquipamentos(folha, primeira, esquerda, 120), fimDaCelula()], { largura: larguras[0], ...comFolga }),
+            celula(new Paragraph({}), { largura: larguras[1] }),
+            celula([gradeEquipamentos(folha, segunda, direita, 120), fimDaCelula()], { largura: larguras[2], ...comFolga }),
+        ], 0),
+    ], larguras, { bordas: SEM_BORDAS, recuo: -folga });
 }
 
 /**
@@ -446,7 +467,7 @@ export async function exportarPlanilhaDocx({ tipo, nomePlanilha, nomeSocial, log
             espaco(1),
             topoEquipamentos(folha, nomeSocial, folha.legendaCurta ?? legendaCurta),
             espaco(10),
-            gradeEquipamentos(folha),
+            folha.metades ? gradesLadoALado(folha) : gradeEquipamentos(folha),
         ]
         : [
             cabecalhoLogos({ logoAccp, logoSupermercado, titulo }),
