@@ -66,7 +66,7 @@ function espaco(px) {
     });
 }
 
-function celula(filhos, { largura, fundo, alinhamentoVertical = VerticalAlign.CENTER, colunas, linhas, bordas, margemEsquerda = 0, margemTopo = 0 } = {}) {
+function celula(filhos, { largura, fundo, alinhamentoVertical = VerticalAlign.CENTER, colunas, linhas, bordas, margemEsquerda = 0, margemTopo = 0, margemDireita = margemEsquerda ? 40 : 0, margemBaixo = 0 } = {}) {
     return new TableCell({
         children: Array.isArray(filhos) ? filhos : [filhos],
         width: largura ? { size: largura, type: WidthType.DXA } : undefined,
@@ -75,7 +75,7 @@ function celula(filhos, { largura, fundo, alinhamentoVertical = VerticalAlign.CE
         columnSpan: colunas,
         rowSpan: linhas,
         borders: bordas,
-        margins: { top: margemTopo, bottom: 0, left: margemEsquerda, right: margemEsquerda ? 40 : 0 },
+        margins: { top: margemTopo, bottom: margemBaixo, left: margemEsquerda, right: margemDireita },
     });
 }
 
@@ -92,11 +92,12 @@ function linhaTabela(celulas, alturaPx, { exata = false, cabecalho = false } = {
     });
 }
 
-function tabela(linhas, larguras, { bordas = BORDAS } = {}) {
+function tabela(linhas, larguras, { bordas = BORDAS, recuo } = {}) {
     return new Table({
         rows: linhas,
         columnWidths: larguras,
         width: { size: larguras.reduce((a, b) => a + b, 0), type: WidthType.DXA },
+        indent: recuo ? { size: recuo, type: WidthType.DXA } : undefined,
         layout: TableLayoutType.FIXED,
         borders: bordas,
     });
@@ -366,15 +367,21 @@ function topoEquipamentos(folha, nomeSocial, legenda) {
         ], 16)),
     ], largurasLegenda);
 
-    // Tabela externa sem bordas só para posicionar os blocos; a célula precisa terminar em parágrafo
+    // Tabela externa sem bordas só para posicionar os blocos; a célula precisa terminar em parágrafo.
+    // As tabelas internas ficam afastadas `folga` das bordas da externa: se coincidirem, as linhas de
+    // grade do Word (pontilhadas, só na tela) cobrem as bordas laterais e a de baixo do topo.
+    // A externa avança `folga` sobre a margem da página para o topo seguir alinhado com a grade.
+    const folga = twips(2);
     const fimDaCelula = () => new Paragraph({ spacing: { line: 20, lineRule: LineRuleType.EXACT }, children: [] });
+    const comFolga = { alinhamentoVertical: VerticalAlign.TOP, margemEsquerda: folga, margemDireita: folga, margemBaixo: folga };
+    const larguras = [larguraTopo + 2 * folga, vao - 2 * folga, larguraLegenda + 2 * folga];
     return tabela([
         linhaTabela([
-            celula([topo, fimDaCelula()], { largura: larguraTopo, alinhamentoVertical: VerticalAlign.TOP }),
-            celula(new Paragraph({}), { largura: vao }),
-            celula([tabelaLegenda, fimDaCelula()], { largura: larguraLegenda, alinhamentoVertical: VerticalAlign.TOP }),
+            celula([topo, fimDaCelula()], { largura: larguras[0], ...comFolga }),
+            celula(new Paragraph({}), { largura: larguras[1] }),
+            celula([tabelaLegenda, fimDaCelula()], { largura: larguras[2], ...comFolga }),
         ], 0),
-    ], [larguraTopo, vao, larguraLegenda], { bordas: SEM_BORDAS });
+    ], larguras, { bordas: SEM_BORDAS, recuo: -folga });
 }
 
 // DATA | HORA | um equipamento por coluna | ASSINATURA, com os dias da folha (1 a 16 ou 17 a 31) nas linhas
