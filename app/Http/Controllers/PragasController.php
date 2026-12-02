@@ -19,7 +19,7 @@ class PragasController extends Controller
         $secoes = $planilha->secoes()->get();
         $pragas = Praga::orderBy('codigo')->get();
 
-        return view('pragas.index', compact('supermercado', 'secoes', 'pragas'));
+        return view('pragas.index', compact('supermercado', 'planilha', 'secoes', 'pragas'));
     }
 
     /** Salva de uma vez todas as seções montadas na tela (nomes[]). */

@@ -22,7 +22,19 @@ Route::middleware('auth')->group(function () {
         $nomeTipo = $tipos[$tipo];
         $supermercados = \App\Models\Supermercado::orderBy('nome')->get(['id', 'nome', 'logo_caminho']);
 
-        return view('planilhas.supermercados', compact('tipo', 'nomeTipo', 'supermercados'));
+        // Marcações deste tipo: supermercado_id => data
+        // (atualizado: card verde; onedrive: etiqueta azul "OneDrive")
+        $registros = ($tipo === 'manual'
+            ? \App\Models\ManualBoasPraticas::query()
+            : \App\Models\Planilha::where('tipo', $tipo))
+            ->where(fn ($consulta) => $consulta->whereNotNull('atualizado_em')->orWhereNotNull('onedrive_em'))
+            ->get(['supermercado_id', 'atualizado_em', 'onedrive_em']);
+        $datas = fn (string $coluna) => $registros->whereNotNull($coluna)
+            ->mapWithKeys(fn ($registro) => [$registro->supermercado_id => $registro->{$coluna}->format('d/m/Y')]);
+        $atualizados = $datas('atualizado_em');
+        $noOnedrive = $datas('onedrive_em');
+
+        return view('planilhas.supermercados', compact('tipo', 'nomeTipo', 'supermercados', 'atualizados', 'noOnedrive'));
     })->name('planilhas.supermercados');
     Route::get('/supermercados', [SupermercadoController::class, 'index'])->name('supermercados.index');
     Route::get('/supermercados/novo', [SupermercadoController::class, 'criar'])->name('supermercados.criar');
@@ -63,6 +75,8 @@ Route::middleware('auth')->group(function () {
     // Manual de boas práticas: capa com o cadastro do supermercado, texto editável e rodapé de assinaturas
     Route::get('/manual/{supermercado}', [ManualBoasPraticasController::class, 'index'])->name('manual.index');
     Route::put('/manual/{supermercado}', [ManualBoasPraticasController::class, 'salvar'])->name('manual.salvar');
+    Route::put('/manual/{supermercado}/{marcacao}', [ManualBoasPraticasController::class, 'marcar'])
+        ->whereIn('marcacao', array_keys(\App\Models\Planilha::MARCACOES))->name('manual.marcacao');
 
     Route::prefix('api')->group(function () {
         // Planilhas (por tipo) e suas seções
@@ -71,6 +85,9 @@ Route::middleware('auth')->group(function () {
         Route::post('planilhas/{planilha}/importacao', [\App\Http\Controllers\ImportacaoPlanilhaController::class, 'store']);
         Route::post('planilhas/{planilha}/relatorios', [RelatorioController::class, 'store']);
         Route::put('planilhas/{planilha}/modelo', [\App\Http\Controllers\PlanilhaController::class, 'atualizarModelo']);
+        // "Marcar como atualizado" / "Marcar no OneDrive"
+        Route::put('planilhas/{planilha}/{marcacao}', [\App\Http\Controllers\PlanilhaController::class, 'marcar'])
+            ->whereIn('marcacao', array_keys(\App\Models\Planilha::MARCACOES))->name('planilhas.marcacao');
         Route::put('secoes/{secao}', [SecaoController::class, 'update']);
         Route::delete('secoes/{secao}', [SecaoController::class, 'destroy']);
 

@@ -9,9 +9,10 @@ class ManualBoasPraticas extends Model
 {
     protected $table = 'manuais_boas_praticas';
 
-    protected $fillable = ['supermercado_id', 'codigo', 'revisao', 'conteudo', 'rodape'];
+    protected $fillable = ['supermercado_id', 'codigo', 'revisao', 'conteudo', 'rodape', 'atualizado_em', 'onedrive_em'];
 
-    protected $casts = ['rodape' => 'array'];
+    /** Datas das marcações "atualizado" e "OneDrive" (nulo = não marcado); ver Planilha::MARCACOES. */
+    protected $casts = ['rodape' => 'array', 'atualizado_em' => 'datetime', 'onedrive_em' => 'datetime'];
 
     /** Colunas do rodapé quando o manual ainda não foi salvo. */
     /** altura: altura da assinatura na folha (px); registro: CRMV/CRN (vazio não aparece na folha). */

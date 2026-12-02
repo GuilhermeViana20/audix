@@ -10,7 +10,19 @@ class Planilha extends Model
 {
     protected $table = 'planilhas';
 
-    protected $fillable = ['supermercado_id', 'tipo', 'nome', 'modelo'];
+    protected $fillable = ['supermercado_id', 'tipo', 'nome', 'modelo', 'atualizado_em', 'onedrive_em'];
+
+    /** Datas das marcações (nulo = não marcada); ver MARCACOES. */
+    protected $casts = ['atualizado_em' => 'datetime', 'onedrive_em' => 'datetime'];
+
+    /**
+     * Marcações feitas na página de edição (planilhas e manual): código => coluna com a data.
+     * atualizado: card verde na lista de supermercados; onedrive: etiqueta azul "OneDrive".
+     */
+    public const MARCACOES = [
+        'atualizado' => 'atualizado_em',
+        'onedrive' => 'onedrive_em',
+    ];
 
     /** Modelos (layouts) da folha de temperatura: código => nome exibido no seletor. */
     public const MODELOS_TEMPERATURA = [

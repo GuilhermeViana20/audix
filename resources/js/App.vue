@@ -227,6 +227,34 @@ async function trocarModelo(codigo) {
     } catch (e) { msg(e.message); }
 }
 
+// "Marcar como atualizado" (card verde na lista de supermercados) e "Marcar no OneDrive" (etiqueta azul)
+const MARCACOES = {
+    atualizado: {
+        campo: 'atualizado_em', classe: 'botao-atualizado', marcar: 'Marcar como atualizado',
+        marcado: (d) => `Atualizado em ${d}`, dica: 'Destaca este supermercado em verde na lista',
+        desmarcar: 'Desmarcar esta planilha como atualizada?', ok: 'Planilha marcada como atualizada',
+    },
+    onedrive: {
+        campo: 'onedrive_em', classe: 'botao-atualizado botao-onedrive', marcar: 'Marcar no OneDrive',
+        marcado: (d) => `No OneDrive em ${d}`, dica: 'Mostra a etiqueta azul "OneDrive" na lista de supermercados',
+        desmarcar: 'Desmarcar esta planilha como enviada ao OneDrive?', ok: 'Planilha marcada como enviada ao OneDrive',
+    },
+};
+const marcando = ref(null);
+async function alternarMarcacao(marcacao) {
+    if (!planilha.value || marcando.value) return;
+    const { campo, desmarcar, ok } = MARCACOES[marcacao];
+    const marcar = !planilha.value[campo];
+    if (!marcar && !window.confirm(desmarcar)) return;
+    marcando.value = marcacao;
+    try {
+        const dados = await api(`/api/planilhas/${planilha.value.id}/${marcacao}`, { method: 'PUT', body: JSON.stringify({ marcado: marcar }) });
+        planilha.value = { ...planilha.value, [campo]: dados.marcado_em };
+        msg(marcar ? ok : 'Marcação removida');
+    } catch (e) { msg(e.message); }
+    finally { marcando.value = null; }
+}
+
 // Ajusta o zoom das folhas para caber na coluna de pré-visualização (só na tela)
 const zoomPreview = ref(1);
 let observadorPreview = null;
@@ -1000,6 +1028,12 @@ onBeforeUnmount(() => {
                     <p class="truncate text-base font-bold">{{ planilha?.nome || 'Planilha' }}</p>
                 </Teleport>
                 <Teleport to="#topo-acoes" :disabled="!embutido">
+                    <template v-if="planilha">
+                        <button v-for="(m, marcacao) in MARCACOES" :key="marcacao" type="button" :class="[m.classe, { 'esta-marcado': planilha[m.campo] }]"
+                            :aria-pressed="!!planilha[m.campo]"
+                            :title="planilha[m.campo] ? 'Clique para desmarcar' : m.dica"
+                            :disabled="!!marcando" @click="alternarMarcacao(marcacao)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><template v-if="marcacao === 'onedrive'"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8Z"/><path d="M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></template><template v-else><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></template></svg>{{ planilha[m.campo] ? m.marcado(planilha[m.campo]) : m.marcar }}</button>
+                    </template>
                     <button
                         class="inline-flex items-center gap-2 rounded-full bg-[#2b579a] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#2b579a]/30 transition hover:bg-[#1e3f73] disabled:opacity-40"
                         :disabled="!folhas.length || exportandoWord" @click="exportarWord"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M8.5 12l1.5 6 2-4.5 2 4.5 1.5-6"/></svg>{{ exportandoWord ? 'Gerando…' : 'Exportar Word' }}</button>

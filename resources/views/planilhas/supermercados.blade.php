@@ -353,6 +353,98 @@
             transform: none;
         }
 
+        /* Planilha marcada como atualizada: card verde, com etiqueta e data */
+        .sm-cartao.sm-atualizado {
+            border: 2px solid #16a34a;
+            background: #f0fdf4;
+        }
+
+        .sm-cartao.sm-atualizado:hover {
+            border-color: #15803d;
+        }
+
+        .sm-cartao.sm-atualizado .sm-logo {
+            border-color: #bbf7d0;
+        }
+
+        .sm-cartao.sm-atualizado .sm-cartao-acao {
+            border-top-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .sm-tag-atualizado {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #16a34a;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .sm-tag-atualizado svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .sm-data-atualizado {
+            color: #15803d;
+            font-weight: 650;
+        }
+
+        .dark .sm-cartao.sm-atualizado {
+            border-color: #22c55e;
+            background: #0f2a1a;
+        }
+
+        .dark .sm-cartao.sm-atualizado .sm-logo {
+            border-color: #166534;
+        }
+
+        .dark .sm-cartao.sm-atualizado .sm-cartao-acao {
+            border-top-color: #166534;
+            color: #86efac;
+        }
+
+        .dark .sm-data-atualizado {
+            color: #86efac;
+        }
+
+        /* Planilha marcada como enviada ao OneDrive: card verde e só um ícone de nuvem (data no título) */
+        .sm-tags {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sm-icone-onedrive {
+            display: grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #0078d4;
+            color: #fff;
+        }
+
+        .sm-icone-onedrive svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .sm-data-onedrive {
+            color: #005a9e;
+            font-weight: 650;
+        }
+
+        .dark .sm-data-onedrive {
+            color: #93c5fd;
+        }
+
         .sm-vazio {
             padding: 48px 24px;
             border: 1px dashed var(--sm-border);
@@ -470,6 +562,10 @@
                         {{ $total }}
                         {{ $total === 1 ? 'supermercado disponível' : 'supermercados disponíveis' }}
                     </p>
+                    <p class="sm-contador sm-data-atualizado">
+                        {{ $atualizados->count() }} de {{ $total }} atualizado{{ $atualizados->count() === 1 ? '' : 's' }}
+                        · <span class="sm-data-onedrive">{{ $noOnedrive->count() }} no OneDrive</span>
+                    </p>
                 </div>
 
                 <div class="sm-busca">
@@ -496,13 +592,40 @@
 
             <div class="sm-grade" id="sm-grade">
                 @foreach ($supermercados as $supermercado)
+                    @php($atualizadoEm = $atualizados[$supermercado->id] ?? null)
+                    @php($onedriveEm = $noOnedrive[$supermercado->id] ?? null)
                     <a
                         href="{{ route($rotaControle, $supermercado) }}"
-                        class="sm-cartao"
+                        @class(['sm-cartao', 'sm-atualizado' => $atualizadoEm || $onedriveEm])
                         data-supermercado="{{ $supermercado->nome }}"
                     >
                         <div class="sm-cartao-topo">
-                            <span class="sm-cartao-tipo">Supermercado</span>
+                            @if ($atualizadoEm || $onedriveEm)
+                                <span class="sm-tags">
+                                    @if ($atualizadoEm)
+                                        <span class="sm-tag-atualizado">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m5 12.5 4.5 4.5L19 7.5"/>
+                                            </svg>
+                                            Atualizado
+                                        </span>
+                                    @endif
+                                    @if ($onedriveEm)
+                                        <span class="sm-icone-onedrive" role="img"
+                                              title="No OneDrive em {{ $onedriveEm }}"
+                                              aria-label="No OneDrive em {{ $onedriveEm }}">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8Z"/>
+                                                <path d="M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/>
+                                            </svg>
+                                        </span>
+                                    @endif
+                                </span>
+                            @else
+                                <span class="sm-cartao-tipo">Supermercado</span>
+                            @endif
 
                             <span class="sm-seta">
                                 <svg viewBox="0 0 24 24" fill="none"
@@ -543,6 +666,9 @@
 
                             <p class="sm-cartao-descricao">
                                 {{ $nomeTipo }}
+                                @if ($atualizadoEm)
+                                    <br><span class="sm-data-atualizado">Atualizado em {{ $atualizadoEm }}</span>
+                                @endif
                             </p>
 
                             <div class="sm-cartao-acao">
@@ -586,6 +712,12 @@
     </section>
 
     <script>
+        // Voltando da página de edição pelo navegador, a lista vinha do cache (bfcache) com as
+        // marcações antigas: recarrega para mostrar o status atual.
+        window.addEventListener('pageshow', (evento) => {
+            if (evento.persisted) window.location.reload();
+        });
+
         (() => {
             const raiz = document.getElementById('selecao-mercados');
 
