@@ -339,30 +339,31 @@ function topoEquipamentos(folha, nomeSocial, legenda) {
     const meio = Math.floor(larguraTopo / 2);
     const largurasTopo = [meio, larguraTopo - meio];
     const noTopo = { alinhamentoVertical: VerticalAlign.TOP, margemTopo: twips(4) };
+    const fonteTopo = { tamanho: 12, tamanhoValor: 13 };
     // Cada linha do topo tem metade da altura da legenda (cabeçalho + 5 itens, o último em duas linhas)
     const topo = tabela([
         linhaTabela([
-            celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase()), { largura: largurasTopo[0], ...noTopo }),
-            celula(campo('SETOR:', folha.titulo), { largura: largurasTopo[1], ...noTopo }),
-        ], 44),
+            celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase(), fonteTopo), { largura: largurasTopo[0], ...noTopo }),
+            celula(campo('SETOR:', folha.titulo, fonteTopo), { largura: largurasTopo[1], ...noTopo }),
+        ], 52),
         linhaTabela([
-            celula(campo('MÊS/ANO:'), { largura: largurasTopo[0], ...noTopo }),
-            celula(campo('ENCARREGADO:'), { largura: largurasTopo[1], ...noTopo }),
-        ], 44),
+            celula(campo('MÊS/ANO:', undefined, fonteTopo), { largura: largurasTopo[0], ...noTopo }),
+            celula(campo('ENCARREGADO:', undefined, fonteTopo), { largura: largurasTopo[1], ...noTopo }),
+        ], 52),
     ], largurasTopo);
 
     const produto = Math.round(larguraLegenda * 0.45);
     const largurasLegenda = [produto, larguraLegenda - produto];
     const item = (conteudo, largura, negrito, fundo) => celula(
-        texto(conteudo, { tamanho: 9, negrito, alinhamento: AlignmentType.LEFT }),
+        texto(conteudo, { tamanho: 11, negrito, alinhamento: AlignmentType.LEFT }),
         { largura, fundo, margemEsquerda: twips(4) },
     );
     const tabelaLegenda = tabela([
-        linhaTabela([item('PRODUTOS', largurasLegenda[0], true, CINZA), item('TEMPERATURA', largurasLegenda[1], true, CINZA)], 13),
+        linhaTabela([item('PRODUTOS', largurasLegenda[0], true, CINZA), item('TEMPERATURA', largurasLegenda[1], true, CINZA)], 16),
         ...legenda.map(([nome, temperatura]) => linhaTabela([
             item(nome, largurasLegenda[0], false),
             item(temperatura, largurasLegenda[1], false),
-        ], 13)),
+        ], 16)),
     ], largurasLegenda);
 
     // Tabela externa sem bordas só para posicionar os blocos; a célula precisa terminar em parágrafo
