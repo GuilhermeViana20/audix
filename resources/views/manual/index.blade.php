@@ -39,7 +39,7 @@
     <script>
         window.AUDIX_MANUAL = @json($dados + ['logoUrl' => $supermercado->logo_url]);
     </script>
-    @vite(['resources/css/app.css', 'resources/js/carregando.js', 'resources/js/toast.js', 'resources/js/manualBoasPraticas.js'])
+    @vite(['resources/css/app.css', 'resources/js/carregando.js', 'resources/js/toast.js', 'resources/js/manualBoasPraticas.js', 'resources/js/marcarAtualizado.js'])
     <style>
         /* ---------- Folha A4 retrato (210 x 297 mm a 96 dpi = 794 x 1123 px) ---------- */
         .mbp-pagina { position: relative; width: 794px; height: 1123px; box-sizing: border-box; padding: 30px 50px 16px;
@@ -230,6 +230,12 @@
             </div>
             <div class="flex items-center gap-2">
                 <span data-status class="hidden text-xs font-semibold text-amber-600 sm:inline"></span>
+                <button type="button" class="botao-atualizado" data-marcacao="atualizado"
+                        data-url="{{ $dados['marcacoes']['atualizado']['url'] }}"
+                        data-marcado-em="{{ $dados['marcacoes']['atualizado']['em'] }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span data-rotulo>Marcar como atualizado</span></button>
+                <button type="button" class="botao-atualizado botao-onedrive" data-marcacao="onedrive"
+                        data-url="{{ $dados['marcacoes']['onedrive']['url'] }}"
+                        data-marcado-em="{{ $dados['marcacoes']['onedrive']['em'] }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8Z"/><path d="M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg><span data-rotulo>Marcar no OneDrive</span></button>
                 <button type="button" id="mbp-salvar"
                         class="inline-flex items-center gap-2 rounded-full bg-azul px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:opacity-40"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span data-rotulo>Salvar</span></button>
                 <button type="button" id="mbp-imprimir"

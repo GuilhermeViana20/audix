@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ManualBoasPraticas;
+use App\Models\Planilha;
 use App\Models\Supermercado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,11 @@ class ManualBoasPraticasController extends Controller
             'ano' => $hoje->format('Y'),
             'salvo' => $manual->exists,
             'urlSalvar' => route('manual.salvar', $supermercado),
+            // Botões "Marcar como atualizado" e "Marcar no OneDrive": rota e data de cada marcação
+            'marcacoes' => collect(Planilha::MARCACOES)->map(fn (string $coluna, string $marcacao) => [
+                'url' => route('manual.marcacao', [$supermercado, $marcacao]),
+                'em' => $manual->{$coluna}?->format('d/m/Y'),
+            ])->all(),
             'nomeArquivo' => 'MBP_'.mb_strtoupper(str_replace(' ', '_', $supermercado->nome)).'_'.$hoje->format('Y'),
         ];
 
@@ -76,6 +82,19 @@ class ManualBoasPraticasController extends Controller
             'conteudo' => $manual->conteudo,
             'atualizado_em' => $manual->updated_at->format('d/m/Y H:i'),
         ]);
+    }
+
+    /** Marca (ou desmarca) o manual como atualizado ou no OneDrive; cria o registro se o manual ainda não foi salvo. */
+    public function marcar(Request $request, Supermercado $supermercado, string $marcacao): JsonResponse
+    {
+        $coluna = Planilha::MARCACOES[$marcacao];
+        $dados = $request->validate(['marcado' => ['required', 'boolean']]);
+
+        $manual = $supermercado->manualBoasPraticas()->updateOrCreate([], [
+            $coluna => $dados['marcado'] ? now() : null,
+        ]);
+
+        return response()->json(['marcado_em' => $manual->{$coluna}?->format('d/m/Y')]);
     }
 
     /** Sempre três colunas, com os campos esperados (completa o que faltar com o padrão). */

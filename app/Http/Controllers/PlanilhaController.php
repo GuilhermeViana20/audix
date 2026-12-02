@@ -22,4 +22,15 @@ class PlanilhaController extends Controller
 
         return response()->json(['modelo' => $planilha->modelo]);
     }
+
+    /** Marca (ou desmarca) a planilha como atualizada ou no OneDrive; a lista de supermercados destaca as marcadas. */
+    public function marcar(Request $request, Planilha $planilha, string $marcacao): JsonResponse
+    {
+        $coluna = Planilha::MARCACOES[$marcacao];
+        $dados = $request->validate(['marcado' => ['required', 'boolean']]);
+
+        $planilha->update([$coluna => $dados['marcado'] ? now() : null]);
+
+        return response()->json(['marcado_em' => $planilha->{$coluna}?->format('d/m/Y')]);
+    }
 }

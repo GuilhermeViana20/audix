@@ -15,7 +15,7 @@
     </script>
     <title>Controle de Pragas - {{ $supermercado->nome_social ?: $supermercado->nome }}</title>
     <script>document.documentElement.classList.add('js');</script>
-    @vite(['resources/css/app.css', 'resources/js/carregando.js', 'resources/js/toast.js', 'resources/js/exportarDocxPragas.js', 'resources/js/maiusculas.js'])
+    @vite(['resources/css/app.css', 'resources/js/carregando.js', 'resources/js/toast.js', 'resources/js/exportarDocxPragas.js', 'resources/js/maiusculas.js', 'resources/js/marcarAtualizado.js'])
     <script>
         // Dados das folhas para a exportação em Word (as seções são lidas da tela)
         window.AUDIX_PRAGAS = {
@@ -397,6 +397,12 @@
                 <p class="truncate text-base font-bold">Planilha de Monitoramento - Controle de Pragas</p>
             </div>
             <div class="flex items-center gap-2">
+                <button type="button" class="botao-atualizado" data-marcacao="atualizado"
+                        data-url="{{ route('planilhas.marcacao', [$planilha, 'atualizado']) }}"
+                        data-marcado-em="{{ $planilha->atualizado_em?->format('d/m/Y') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg><span data-rotulo>Marcar como atualizado</span></button>
+                <button type="button" class="botao-atualizado botao-onedrive" data-marcacao="onedrive"
+                        data-url="{{ route('planilhas.marcacao', [$planilha, 'onedrive']) }}"
+                        data-marcado-em="{{ $planilha->onedrive_em?->format('d/m/Y') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.88A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8Z"/><path d="M12 17v-6m-2.5 2.5L12 11l2.5 2.5"/></svg><span data-rotulo>Marcar no OneDrive</span></button>
                 <button type="button" id="exportar-word"
                         class="inline-flex items-center gap-2 rounded-full bg-[#2b579a] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#2b579a]/30 transition hover:bg-[#1e3f73] disabled:opacity-40"
                         @disabled($secoes->isEmpty())><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M8.5 12l1.5 6 2-4.5 2 4.5 1.5-6"/></svg><span data-rotulo>Exportar Word</span></button>

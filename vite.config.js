@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/js/exportarDocxPragas.js',
                 'resources/js/maiusculas.js',
                 'resources/js/manualBoasPraticas.js',
+                'resources/js/marcarAtualizado.js',
             ],
             refresh: true,
         }),

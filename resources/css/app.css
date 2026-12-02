@@ -747,3 +747,65 @@ html:not(.dark) .so-tema-escuro,
 .dark .so-tema-claro {
     display: none !important;
 }
+
+/* Botões "Marcar como atualizado" (verde) e "Marcar no OneDrive" (azul, .botao-onedrive) no topo
+   das páginas de edição: só o contorno; marcado (.esta-marcado), cor cheia */
+.botao-atualizado {
+    --marcacao: #16a34a;
+    --marcacao-escura: #15803d;
+    --marcacao-clara: #f0fdf4;
+    --marcacao-texto-escuro: #86efac;
+    --marcacao-borda-escuro: #22c55e;
+
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1rem;
+    border: 1.5px solid var(--marcacao);
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--marcacao-escura);
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+
+.botao-atualizado.botao-onedrive {
+    --marcacao: #0078d4;
+    --marcacao-escura: #005a9e;
+    --marcacao-clara: #eff6ff;
+    --marcacao-texto-escuro: #93c5fd;
+    --marcacao-borda-escuro: #3b82f6;
+}
+
+.botao-atualizado:hover {
+    background: var(--marcacao-clara);
+}
+
+.botao-atualizado.esta-marcado {
+    background: var(--marcacao);
+    color: #fff;
+}
+
+.botao-atualizado.esta-marcado:hover {
+    border-color: var(--marcacao-escura);
+    background: var(--marcacao-escura);
+}
+
+.botao-atualizado:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.botao-atualizado svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.dark .botao-atualizado:not(.esta-marcado) {
+    border-color: var(--marcacao-borda-escuro);
+    background: transparent;
+    color: var(--marcacao-texto-escuro);
+}

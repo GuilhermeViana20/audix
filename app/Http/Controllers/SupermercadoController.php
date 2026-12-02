@@ -103,6 +103,8 @@ class SupermercadoController extends Controller
                 'tipo' => $planilha->tipo,
                 'nome' => $planilha->nome,
                 'modelo' => $planilha->modelo ?? 'padrao',
+                'atualizado_em' => $planilha->atualizado_em?->format('d/m/Y'),
+                'onedrive_em' => $planilha->onedrive_em?->format('d/m/Y'),
             ],
             'modelos' => $tipo === 'temperatura' ? Planilha::MODELOS_TEMPERATURA : [],
             'logo_url' => $supermercado->logo_url,
