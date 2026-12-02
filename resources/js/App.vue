@@ -21,7 +21,12 @@ const novaSecao = ref('');
 const aviso = ref('');
 const status = ref('Tudo salvo');
 const logoUrl = ref(null);
-const nomeSocial = ref(null); // nome social do supermercado (campo CLIENTE da planilha de higiene)
+const nomeCliente = ref(null); // nome para planilhas do supermercado (campo CLIENTE no topo das folhas)
+// Nome do PDF (título na impressão) e do Word: acompanha o supermercado carregado
+const nomeArquivo = computed(() => {
+    const prefixo = window.AUDIX.prefixoArquivo || planilha.value?.nome || 'Planilha';
+    return nomeCliente.value ? `${prefixo} - ${nomeCliente.value}` : prefixo;
+});
 const planilha = ref(null); // { id, tipo, nome } da planilha que está sendo editada
 const versaoPreview = ref(0);
 
@@ -287,7 +292,7 @@ async function imprimir() {
     await registrarRelatorio();
     // O nome sugerido do arquivo, ao salvar como PDF, é o título da página no momento da impressão
     const tituloAnterior = document.title;
-    if (window.AUDIX.nomeArquivo) document.title = window.AUDIX.nomeArquivo;
+    document.title = nomeArquivo.value;
     window.print();
     document.title = tituloAnterior;
 }
@@ -305,14 +310,14 @@ async function exportarWord() {
         await exportarPlanilhaDocx({
             tipo: TIPO,
             nomePlanilha: planilha.value?.nome,
-            nomeSocial: nomeSocial.value,
+            nomeCliente: nomeCliente.value,
             logoUrl: logoUrl.value,
             folhas: folhas.value,
             alturaDaLinha,
             legenda: LEGENDA_TEMPERATURA,
             modelo: modeloEquipamentos.value ? 'equipamentos' : 'padrao',
             legendaCurta: LEGENDA_TEMPERATURA_CURTA,
-            nomeArquivo: window.AUDIX.nomeArquivo || planilha.value?.nome || 'Planilha',
+            nomeArquivo: nomeArquivo.value,
         });
     } catch (e) {
         msg('Não consegui gerar o arquivo Word');
@@ -354,7 +359,7 @@ async function recarregarSecoes() {
     planilha.value = dados.planilha;
     modelos.value = dados.modelos || {};
     logoUrl.value = dados.logo_url;
-    nomeSocial.value = dados.nome_social;
+    nomeCliente.value = dados.nome_cliente;
     secoes.value = mapearSecoes(dados.secoes);
     dados.secoes.forEach(s => { if (selecionadas.value[s.id] === undefined) selecionadas.value[s.id] = true; });
     if (atual.value) atual.value = secoes.value.find(s => s.id === atual.value.id) || null;
@@ -1081,7 +1086,7 @@ onBeforeUnmount(() => {
                             <div v-else-if="modeloEquipamentos" class="equip-topo">
                                 <table class="topo temp equip">
                                     <tr>
-                                        <td style="width:50%"><b>CLIENTE:</b><span class="valor">{{ (nomeSocial || '').toUpperCase() }}</span></td>
+                                        <td style="width:50%"><b>CLIENTE:</b><span class="valor">{{ (nomeCliente || '').toUpperCase() }}</span></td>
                                         <td style="width:50%"><b>SETOR:</b><span class="valor">{{ f.titulo }}</span></td>
                                     </tr>
                                     <tr>
@@ -1110,7 +1115,7 @@ onBeforeUnmount(() => {
                             </div>
                             <table v-else-if="ehTemperatura" class="topo temp">
                                 <tr>
-                                    <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ (nomeSocial || '').toUpperCase() }}</span>
+                                    <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ (nomeCliente || '').toUpperCase() }}</span>
                                     </td>
                                     <td style="width:25%"><b>SETOR:</b><span class="valor">{{ f.secao.nome }}</span></td>
                                     <td style="width:25%"><b>RESPONSÁVEL:</b></td>
@@ -1120,7 +1125,7 @@ onBeforeUnmount(() => {
 
                             <table v-if="!ehTemperatura" class="topo">
                                 <tr>
-                                    <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ (nomeSocial || '').toUpperCase() }}</span>
+                                    <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ (nomeCliente || '').toUpperCase() }}</span>
                                     </td>
                                     <td style="width:25%"><b>ENCARREGADO:</b></td>
                                     <td style="width:25%"><b>SETOR:</b><span class="valor">{{ f.secao.nome }}</span>

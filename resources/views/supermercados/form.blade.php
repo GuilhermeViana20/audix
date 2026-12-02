@@ -55,11 +55,12 @@
             {{-- Nomes à direita --}}
             <div class="space-y-5">
                 <div>
-                    <label for="nome" class="block text-sm font-medium text-grafite/70">Nome Fantasia</label>
-                    <input id="nome" name="nome" value="{{ old('nome', $supermercado->nome) }}" maxlength="120" required
-                           placeholder="Ex.: Aconchemax"
+                    <label for="nome_planilha" class="block text-sm font-medium text-grafite/70">Nome para planilhas</label>
+                    <input id="nome_planilha" name="nome_planilha" value="{{ old('nome_planilha', $supermercado->nome_planilha) }}" maxlength="120" required
+                           placeholder="Ex.: Aconchemax Supermercados"
                            class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
-                    @error('nome')
+                    <p class="mt-1 text-xs text-grafite/50">Aparece como CLIENTE no topo das planilhas.</p>
+                    @error('nome_planilha')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -69,7 +70,19 @@
                     <input id="nome_social" name="nome_social" value="{{ old('nome_social', $supermercado->nome_social) }}" maxlength="120"
                            placeholder="Ex.: Aconchegante Comércio de Alimentos Ltda"
                            class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                    <p class="mt-1 text-xs text-grafite/50">Razão social na capa do manual de boas práticas.</p>
                     @error('nome_social')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="nome" class="block text-sm font-medium text-grafite/70">Nome Fantasia</label>
+                    <input id="nome" name="nome" value="{{ old('nome', $supermercado->nome) }}" maxlength="120" required
+                           placeholder="Ex.: Aconchemax"
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                    <p class="mt-1 text-xs text-grafite/50">Nome comercial no manual de boas práticas; também identifica o supermercado nas listas.</p>
+                    @error('nome')
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>

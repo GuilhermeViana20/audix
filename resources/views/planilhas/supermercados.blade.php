@@ -597,7 +597,7 @@
                     <a
                         href="{{ route($rotaControle, $supermercado) }}"
                         @class(['sm-cartao', 'sm-atualizado' => $atualizadoEm || $onedriveEm])
-                        data-supermercado="{{ $supermercado->nome }}"
+                        data-supermercado="{{ $supermercado->nome_cliente }} {{ $supermercado->nome }}"
                     >
                         <div class="sm-cartao-topo">
                             @if ($atualizadoEm || $onedriveEm)
@@ -655,14 +655,14 @@
                             >
                                 {{ \Illuminate\Support\Str::upper(
                                     \Illuminate\Support\Str::substr(
-                                        $supermercado->nome, 0, 2
+                                        $supermercado->nome_cliente, 0, 2
                                     )
                                 ) }}
                             </span>
                         </div>
 
                         <div class="sm-cartao-conteudo">
-                            <h3>{{ $supermercado->nome }}</h3>
+                            <h3>{{ $supermercado->nome_cliente }}</h3>
 
                             <p class="sm-cartao-descricao">
                                 {{ $nomeTipo }}

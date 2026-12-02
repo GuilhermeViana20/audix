@@ -16,7 +16,7 @@ class SupermercadoController extends Controller
 {
     public function index(): View
     {
-        $supermercados = Supermercado::orderBy('nome')->get();
+        $supermercados = Supermercado::ordenadoPorNomeCliente()->get();
 
         return view('supermercados.index', compact('supermercados'));
     }
@@ -32,6 +32,7 @@ class SupermercadoController extends Controller
 
         $supermercado = Supermercado::create([
             'nome' => $dados['nome'],
+            'nome_planilha' => $dados['nome_planilha'],
             'nome_social' => $dados['nome_social'] ?? null,
             'cnpj' => $dados['cnpj'] ?? null,
             'slug' => $this->slugUnico($dados['nome']),
@@ -56,6 +57,7 @@ class SupermercadoController extends Controller
 
         $supermercado->update([
             'nome' => $dados['nome'],
+            'nome_planilha' => $dados['nome_planilha'],
             'nome_social' => $dados['nome_social'] ?? null,
             'cnpj' => $dados['cnpj'] ?? null,
             'slug' => $this->slugUnico($dados['nome'], $supermercado->id),
@@ -108,7 +110,7 @@ class SupermercadoController extends Controller
             ],
             'modelos' => $tipo === 'temperatura' ? Planilha::MODELOS_TEMPERATURA : [],
             'logo_url' => $supermercado->logo_url,
-            'nome_social' => $supermercado->nome_social,
+            'nome_cliente' => $supermercado->nome_cliente,
             'secoes' => $secoes,
         ]);
     }
@@ -121,6 +123,7 @@ class SupermercadoController extends Controller
 
         $dados = $request->validate([
             'nome' => ['required', 'string', 'max:120'],
+            'nome_planilha' => ['required', 'string', 'max:120'],
             'nome_social' => ['nullable', 'string', 'max:120'],
             'cnpj' => ['nullable', 'digits:14'],
             'logo_url' => ['nullable', 'url:http,https', 'max:500', 'regex:/\.(png|jpe?g|webp|svg|gif)(\?.*)?$/i'],
@@ -131,6 +134,7 @@ class SupermercadoController extends Controller
             'endereco.uf' => ['nullable', Rule::in(array_keys(Endereco::UFS))],
         ], [
             'nome.required' => 'Informe o nome fantasia do supermercado.',
+            'nome_planilha.required' => 'Informe o nome que vai aparecer nas planilhas.',
             'cnpj.digits' => 'O CNPJ deve ter 14 números.',
             'logo_url.url' => 'Informe um link válido, começando com http:// ou https://.',
             'logo_url.regex' => 'Use o link direto da imagem, que termina em .png, .jpg, .webp, .svg ou .gif.',

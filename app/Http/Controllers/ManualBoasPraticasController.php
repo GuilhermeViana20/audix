@@ -41,7 +41,7 @@ class ManualBoasPraticasController extends Controller
                 'url' => route('manual.marcacao', [$supermercado, $marcacao]),
                 'em' => $manual->{$coluna}?->format('d/m/Y'),
             ])->all(),
-            'nomeArquivo' => 'MBP_'.mb_strtoupper(str_replace(' ', '_', $supermercado->nome)).'_'.$hoje->format('Y'),
+            'nomeArquivo' => 'MBP_'.mb_strtoupper(str_replace(' ', '_', $supermercado->nome_cliente)).'_'.$hoje->format('Y'),
         ];
 
         return view('manual.index', compact('supermercado', 'dados'));
