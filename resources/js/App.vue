@@ -176,10 +176,12 @@ function folhasDeTemperatura(secao) {
         for (let i = 0; i < equipamentos.length; i += EQUIPAMENTOS_POR_FOLHA) {
             grupos.push(equipamentos.slice(i, i + EQUIPAMENTOS_POR_FOLHA));
         }
-        // Cada grupo de equipamentos ocupa duas folhas (dias 1 a 16 e 17 a 31), com mais espaço para escrever
-        return (grupos.length ? grupos : [[]]).flatMap(grupo => DIAS_POR_FOLHA.map(dias => ({
-            secao, titulo: secao.nome, equipamentos: grupo, dias, legendaCurta: legendaDoSetor(secao),
-        })));
+        // Cada grupo de equipamentos ocupa duas folhas (dias 1 a 16 e 17 a 31), com mais espaço para escrever.
+        // Com um único equipamento, as duas metades dos dias ficam lado a lado numa folha só (`metades`).
+        const base = { secao, titulo: secao.nome, legendaCurta: legendaDoSetor(secao) };
+        return (grupos.length ? grupos : [[]]).flatMap(grupo => (grupo.length === 1
+            ? [{ ...base, equipamentos: grupo, metades: DIAS_POR_FOLHA }]
+            : DIAS_POR_FOLHA.map(dias => ({ ...base, equipamentos: grupo, dias }))));
     }
     // Modelo padrão: se as linhas couberem em meia folha, os dias 1 a 16 e 17 a 31 ficam na mesma
     // folha, um embaixo do outro; senão, cada metade dos dias vai numa folha
@@ -1099,15 +1101,16 @@ onBeforeUnmount(() => {
                                 </tr>
                             </table>
 
-                            <!-- Modelo equipamentos: dias nas linhas, um equipamento por coluna -->
-                            <div v-if="!f.legenda && modeloEquipamentos" class="grade-caixa">
-                                <table class="grade equip">
+                            <!-- Modelo equipamentos: dias nas linhas, um equipamento por coluna.
+                                 Com um só equipamento, os dias 1 a 16 e 17 a 31 ficam lado a lado (f.metades). -->
+                            <div v-if="!f.legenda && modeloEquipamentos" class="grade-caixa" :class="{ 'lado-a-lado': f.metades }">
+                                <table v-for="(diasDaGrade, g) in (f.metades || [f.dias])" :key="g" class="grade equip">
                                     <colgroup>
                                         <col style="width:50px">
                                         <col style="width:70px">
                                         <col v-for="(e, k) in f.equipamentos" :key="k">
                                         <col v-if="!f.equipamentos.length">
-                                        <col style="width:170px">
+                                        <col :style="{ width: (f.metades ? 120 : 170) + 'px' }">
                                     </colgroup>
                                     <thead>
                                         <tr>
@@ -1122,7 +1125,7 @@ onBeforeUnmount(() => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="d in f.dias" :key="d">
+                                        <tr v-for="d in diasDaGrade" :key="d">
                                             <td>{{ String(d).padStart(2, '0') }}</td>
                                             <td></td>
                                             <td v-for="(e, k) in f.equipamentos" :key="k"></td>
@@ -1476,6 +1479,18 @@ onBeforeUnmount(() => {
 
 .sheet.temperatura .grade.equip thead th {
     height: 20px;
+}
+
+/* Um só equipamento: as grades dos dias 1 a 16 e 17 a 31 dividem a largura da folha */
+.sheet .grade-caixa.lado-a-lado {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.sheet .grade-caixa.lado-a-lado .grade {
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .sheet.temperatura .grade.equip th.equipamento {
