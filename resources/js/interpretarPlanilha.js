@@ -11,6 +11,11 @@ const RUIDO = /^(PLANILHA DE MONITORAMENTO|HIGIENE E LIMPEZA AMBIENTAL|ENCARREGA
 // coluna, seria lido como faixa; ao encontrá-lo, a grade da página terminou.
 const RODAPE = /ACCP\s+ALIMENTOS|ACCPCONSULTORIA|HUMBERTO\s+MONTE/i;
 const SECAO_SEM_SETOR = 'TEMPERATURA'; // nome da seção quando o PDF não tem SETOR no topo
+// Temperatura, modelo equipamentos: dias nas linhas e um equipamento por coluna, sob esta faixa
+const FAIXA_EQUIPAMENTOS = /^TEMPERATURA DOS EQUIPAMENTOS$/i;
+const COLUNAS_FIXAS = /^(DATA|HORA|ASSINATURA)$/i;
+// Nomes na mesma coluna ficam centralizados: centros a menos disso pertencem ao mesmo equipamento
+const TOLERANCIA_CENTRO = 6;
 
 export function agruparLinhas(itens) {
     const ordenados = [...itens].sort((a, b) => a.y - b.y || a.x - b.x);
@@ -28,6 +33,38 @@ export function agruparLinhas(itens) {
 
 const texto = itens => itens.map(i => i.texto).join(' ').replace(/\s+/g, ' ').trim();
 const semRotulo = itens => itens.filter(i => !/:$/.test(i.texto));
+const centroDoItem = item => item.x + (item.largura || 0) / 2;
+
+/**
+ * Temperatura, modelo equipamentos: lê os nomes dos equipamentos no cabeçalho da grade, entre a
+ * faixa TEMPERATURA DOS EQUIPAMENTOS (linha `k`) e a primeira linha de dia. Cada coluna vira um
+ * equipamento; nomes longos quebram em várias linhas, juntadas pelo centro (texto centralizado).
+ * Devolve null na folha dos dias 17 a 31, que repete os equipamentos da folha anterior.
+ */
+function equipamentosDaGrade(linhas, k) {
+    const cabecalho = [];
+    let hora = null;
+    for (let j = k; j < linhas.length; j++) {
+        const itens = linhas[j].itens;
+        hora = itens.find(i => /^HORA$/i.test(i.texto)) ?? hora;
+        // Linha de dia: o primeiro item é o número, na coluna DATA (à esquerda da HORA)
+        const primeiro = itens[0];
+        if (hora && SOMENTE_DIA.test(primeiro.texto) && primeiro.x < hora.x) {
+            if (Number(primeiro.texto) !== 1) return null;
+            break;
+        }
+        cabecalho.push(...itens.filter(i => !FAIXA_EQUIPAMENTOS.test(i.texto) && !COLUNAS_FIXAS.test(i.texto)
+            && (!hora || i.x > hora.x)));
+    }
+
+    const colunas = [];
+    for (const item of [...cabecalho].sort((a, b) => centroDoItem(a) - centroDoItem(b))) {
+        const atual = colunas.at(-1);
+        if (atual && centroDoItem(item) - centroDoItem(atual.at(-1)) <= TOLERANCIA_CENTRO) atual.push(item);
+        else colunas.push([item]);
+    }
+    return colunas.map(itens => texto(itens.sort((a, b) => a.y - b.y || a.x - b.x))).filter(Boolean);
+}
 
 /** paginas: array (uma por página) de itens { texto, x, y, negrito }. */
 export function interpretarPlanilha(paginas) {
@@ -78,6 +115,15 @@ export function interpretarPlanilha(paginas) {
                 colunaDias = null;
                 secao = obterSecao(nome);
                 continue;
+            }
+
+            // Modelo equipamentos: os equipamentos da folha viram as linhas da seção; o resto da
+            // página (dias e rodapé) não tem mais nada a ler. Setor com muitos equipamentos
+            // continua em outras folhas, que acrescentam os demais.
+            if (paginaDeTemperatura && linha.itens.some(i => FAIXA_EQUIPAMENTOS.test(i.texto))) {
+                const equipamentos = secao && equipamentosDaGrade(linhas, k);
+                for (const nome of equipamentos ?? []) secao.linhas.push({ tipo: 'linha', texto: nome });
+                break;
             }
 
             // Cabeçalho da grade: linha com o dia 1 e o 31 (ou o 16, na temperatura dividida em duas

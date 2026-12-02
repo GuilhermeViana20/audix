@@ -5,7 +5,7 @@ import { interpretarPlanilha } from './interpretarPlanilha.js';
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
 
-/** Lê os itens de texto de todas as páginas, com posição (x, y) e se estão em negrito. */
+/** Lê os itens de texto de todas as páginas, com posição (x, y), largura e se estão em negrito. */
 export async function lerItens(arquivo) {
     const pdf = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
     const paginas = [];
@@ -18,6 +18,7 @@ export async function lerItens(arquivo) {
                 texto: i.str.trim(),
                 x: i.transform[4],
                 y: pagina.view[3] - i.transform[5], // y cresce para baixo
+                largura: i.width || 0,
                 negrito: /bold|black|heavy/i.test(conteudo.styles[i.fontName]?.fontFamily || i.fontName || ''),
             })));
     }
