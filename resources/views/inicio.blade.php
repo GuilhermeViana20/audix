@@ -12,7 +12,7 @@
     </section>
     <div class="audix-section-heading"><div><span class="audix-eyebrow">ROTINA ORGANIZADA</span><h2>Seus controles</h2></div><p>Escolha uma planilha para começar</p></div>
     <div class="audix-control-grid">
-        @foreach ([['temperatura', '01', 'Temperatura', 'Acompanhe as temperaturas dos setores e equipamentos.', 'Monitoramento térmico'], ['higiene', '02', 'Higiene e limpeza', 'Padronize a limpeza dos ambientes e as rotinas de higienização.', 'Higiene ambiental'], ['pragas', '03', 'Controle de pragas', 'Organize as inspeções e o controle integrado de pragas.', 'Controle integrado']] as [$codigo, $numero, $nome, $descricao, $categoria])
+        @foreach ([['temperatura', '01', 'Temperatura', 'Acompanhe as temperaturas dos setores e equipamentos.', 'Monitoramento térmico'], ['higiene', '02', 'Higiene e limpeza', 'Padronize a limpeza dos ambientes e as rotinas de higienização.', 'Higiene ambiental'], ['pragas', '03', 'Controle de pragas', 'Organize as inspeções e o controle integrado de pragas.', 'Controle integrado'], ['manual', '04', 'Manual de boas práticas', 'Monte o manual com os dados do supermercado e as assinaturas.', 'Documentação']] as [$codigo, $numero, $nome, $descricao, $categoria])
             <a class="audix-control-card" href="{{ route('planilhas.supermercados', $codigo) }}">
                 <div class="audix-card-top"><span class="audix-card-icon">@include('partials.icone', ['icone' => $codigo])</span><span class="audix-card-number">{{ $numero }}</span></div>
                 <span class="audix-card-category">{{ $categoria }}</span><h3>{{ $nome }}</h3><p>{{ $descricao }}</p>

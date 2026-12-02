@@ -14,6 +14,7 @@
         $rotaControle = match ($tipo) {
             'pragas' => 'pragas.index',
             'temperatura' => 'temperatura.index',
+            'manual' => 'manual.index',
             default => 'higiene.index',
         };
 

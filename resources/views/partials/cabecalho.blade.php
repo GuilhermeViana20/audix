@@ -5,6 +5,7 @@
         ['temperatura', 'Temperatura', route('planilhas.supermercados', 'temperatura'), request()->routeIs('temperatura.*') || $tipoAtual === 'temperatura'],
         ['higiene', 'Higiene e limpeza', route('planilhas.supermercados', 'higiene'), request()->routeIs('higiene.*') || $tipoAtual === 'higiene'],
         ['pragas', 'Controle de pragas', route('planilhas.supermercados', 'pragas'), request()->routeIs('pragas.*') || $tipoAtual === 'pragas'],
+        ['manual', 'Manual de boas práticas', route('planilhas.supermercados', 'manual'), request()->routeIs('manual.*') || $tipoAtual === 'manual'],
         ['loja', 'Supermercados', route('supermercados.index'), request()->routeIs('supermercados.*')],
     ];
 @endphp

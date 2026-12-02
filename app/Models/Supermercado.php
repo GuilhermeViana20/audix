@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Supermercado extends Model
 {
     protected $table = 'supermercados';
 
-    protected $fillable = ['nome', 'nome_social', 'slug', 'logo_caminho'];
+    protected $fillable = ['nome', 'nome_social', 'cnpj', 'slug', 'logo_caminho'];
 
     protected static function booted(): void
     {
@@ -24,6 +25,16 @@ class Supermercado extends Model
     public function planilhas(): HasMany
     {
         return $this->hasMany(Planilha::class, 'supermercado_id')->orderBy('tipo');
+    }
+
+    public function endereco(): HasOne
+    {
+        return $this->hasOne(Endereco::class, 'supermercado_id');
+    }
+
+    public function manualBoasPraticas(): HasOne
+    {
+        return $this->hasOne(ManualBoasPraticas::class, 'supermercado_id');
     }
 
     /** Planilha do tipo informado; cria a planilha vazia se ainda não existir. */

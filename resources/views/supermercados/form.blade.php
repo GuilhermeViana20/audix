@@ -73,8 +73,66 @@
                         <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <div>
+                    <label for="cnpj" class="block text-sm font-medium text-grafite/70">CNPJ</label>
+                    <input id="cnpj" name="cnpj" value="{{ old('cnpj', $supermercado->cnpj) }}" maxlength="18" inputmode="numeric"
+                           placeholder="00.000.000/0000-00" data-mascara-cnpj
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                    @error('cnpj')
+                        <p class="mt-1 text-sm text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
         </div>
+
+        {{-- Endereço: usado na capa do manual de boas práticas --}}
+        @php($endereco = $supermercado->endereco)
+        <fieldset class="mt-8 border-t border-grafite/10 pt-6">
+            <legend class="sr-only">Endereço</legend>
+            <p class="mb-4 text-sm font-semibold">Endereço <span class="font-normal text-grafite/50">— aparece na capa do manual de boas práticas</span></p>
+            <div class="grid gap-5 md:grid-cols-6">
+                <div class="md:col-span-5">
+                    <label for="endereco_logradouro" class="block text-sm font-medium text-grafite/70">Logradouro</label>
+                    <input id="endereco_logradouro" name="endereco[logradouro]" value="{{ old('endereco.logradouro', $endereco?->logradouro) }}" maxlength="160"
+                           placeholder="Ex.: Rua Coronel João Correia Mendes" data-maiusculas
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="endereco_numero" class="block text-sm font-medium text-grafite/70">Nº</label>
+                    <input id="endereco_numero" name="endereco[numero]" value="{{ old('endereco.numero', $endereco?->numero) }}" maxlength="20"
+                           placeholder="75" data-maiusculas
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="endereco_bairro" class="block text-sm font-medium text-grafite/70">Bairro</label>
+                    <input id="endereco_bairro" name="endereco[bairro]" value="{{ old('endereco.bairro', $endereco?->bairro) }}" maxlength="80"
+                           placeholder="Ex.: Centro" data-maiusculas
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                </div>
+                <div class="md:col-span-3">
+                    <label for="endereco_municipio" class="block text-sm font-medium text-grafite/70">Município</label>
+                    <input id="endereco_municipio" name="endereco[municipio]" value="{{ old('endereco.municipio', $endereco?->municipio) }}" maxlength="80"
+                           placeholder="Ex.: Guaiúba" data-maiusculas
+                           class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="endereco_uf" class="block text-sm font-medium text-grafite/70">UF</label>
+                    @php($ufAtual = old('endereco.uf', $endereco?->uf))
+                    <select id="endereco_uf" name="endereco[uf]" class="mt-1 w-full rounded-xl bg-offwhite px-3 py-2 text-sm">
+                        <option value="">—</option>
+                        @foreach (\App\Models\Endereco::UFS as $sigla => $nomeUf)
+                            <option value="{{ $sigla }}" @selected($ufAtual === $sigla)>{{ $sigla }} — {{ $nomeUf }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            @foreach (['logradouro', 'numero', 'bairro', 'municipio', 'uf'] as $campoEndereco)
+                @error('endereco.'.$campoEndereco)
+                    <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                @enderror
+            @endforeach
+        </fieldset>
 
         <div class="flex items-center justify-end gap-3 pt-2 text-sm">
             <a href="{{ route('supermercados.index') }}" class="font-medium text-grafite/70">Voltar</a>
@@ -83,6 +141,7 @@
     </form>
 
 
+    @vite('resources/js/maiusculas.js')
     <script>
         (() => {
             const campo = document.getElementById('logo_url');
@@ -109,6 +168,16 @@
                 }
             });
             campo.addEventListener('input', () => mostrar(campo.value.trim()));
+
+            // Máscara do CNPJ: 00.000.000/0000-00
+            const cnpj = document.querySelector('[data-mascara-cnpj]');
+            const mascarar = v => v.replace(/\D/g, '').slice(0, 14)
+                .replace(/^(\d{2})(\d)/, '$1.$2')
+                .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                .replace(/(\d{4})(\d)/, '$1-$2');
+            cnpj.value = mascarar(cnpj.value);
+            cnpj.addEventListener('input', () => { cnpj.value = mascarar(cnpj.value); });
         })();
     </script>
 @endsection
