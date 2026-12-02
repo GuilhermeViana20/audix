@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LinhaPlanilhaController;
+use App\Http\Controllers\ManualBoasPraticasController;
 use App\Http\Controllers\SecaoController;
 use App\Http\Controllers\SupermercadoController;
 use App\Http\Controllers\PdfHigieneController;
@@ -14,9 +15,11 @@ Route::middleware('auth')->group(function () {
 
     // Escolha do supermercado para o tipo de planilha
     Route::get('/planilhas/{tipo}', function (string $tipo) {
-        abort_unless(array_key_exists($tipo, \App\Models\Planilha::TIPOS), 404);
+        // O manual de boas práticas não é uma planilha, mas usa a mesma escolha de supermercado
+        $tipos = \App\Models\Planilha::TIPOS + ['manual' => 'Manual de Boas Práticas'];
+        abort_unless(array_key_exists($tipo, $tipos), 404);
 
-        $nomeTipo = \App\Models\Planilha::TIPOS[$tipo];
+        $nomeTipo = $tipos[$tipo];
         $supermercados = \App\Models\Supermercado::orderBy('nome')->get(['id', 'nome', 'logo_caminho']);
 
         return view('planilhas.supermercados', compact('tipo', 'nomeTipo', 'supermercados'));
@@ -56,6 +59,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/pragas/{supermercado}', [\App\Http\Controllers\PragasController::class, 'index'])->name('pragas.index');
     Route::post('/pragas/{supermercado}/secoes', [\App\Http\Controllers\PragasController::class, 'store'])->name('pragas.secoes.store');
     Route::delete('/pragas/secoes/{secao}', [\App\Http\Controllers\PragasController::class, 'destroy'])->name('pragas.secoes.destroy');
+
+    // Manual de boas práticas: capa com o cadastro do supermercado, texto editável e rodapé de assinaturas
+    Route::get('/manual/{supermercado}', [ManualBoasPraticasController::class, 'index'])->name('manual.index');
+    Route::put('/manual/{supermercado}', [ManualBoasPraticasController::class, 'salvar'])->name('manual.salvar');
 
     Route::prefix('api')->group(function () {
         // Planilhas (por tipo) e suas seções

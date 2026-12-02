@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/toast.js',
                 'resources/js/exportarDocxPragas.js',
                 'resources/js/maiusculas.js',
+                'resources/js/manualBoasPraticas.js',
             ],
             refresh: true,
         }),

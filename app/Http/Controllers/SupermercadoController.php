@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Endereco;
 use App\Models\Planilha;
 use App\Models\Supermercado;
 use Illuminate\Contracts\View\View;
@@ -9,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SupermercadoController extends Controller
 {
@@ -31,16 +33,20 @@ class SupermercadoController extends Controller
         $supermercado = Supermercado::create([
             'nome' => $dados['nome'],
             'nome_social' => $dados['nome_social'] ?? null,
+            'cnpj' => $dados['cnpj'] ?? null,
             'slug' => $this->slugUnico($dados['nome']),
         ]);
 
         $this->guardarLogo($request, $supermercado);
+        $this->guardarEndereco($dados, $supermercado);
 
         return redirect()->route('supermercados.index')->with('ok', "{$supermercado->nome} cadastrado.");
     }
 
     public function editar(Supermercado $supermercado): View
     {
+        $supermercado->load('endereco');
+
         return view('supermercados.form', compact('supermercado'));
     }
 
@@ -51,10 +57,12 @@ class SupermercadoController extends Controller
         $supermercado->update([
             'nome' => $dados['nome'],
             'nome_social' => $dados['nome_social'] ?? null,
+            'cnpj' => $dados['cnpj'] ?? null,
             'slug' => $this->slugUnico($dados['nome'], $supermercado->id),
         ]);
 
         $this->guardarLogo($request, $supermercado);
+        $this->guardarEndereco($dados, $supermercado);
 
         return redirect()->route('supermercados.index')->with('ok', "{$supermercado->nome} atualizado.");
     }
@@ -105,15 +113,47 @@ class SupermercadoController extends Controller
 
     private function validar(Request $request): array
     {
-        return $request->validate([
+        // CNPJ guardado sempre no formato 00.000.000/0000-00
+        $cnpj = preg_replace('/\D/', '', (string) $request->input('cnpj', ''));
+        $request->merge(['cnpj' => $cnpj === '' ? null : $cnpj]);
+
+        $dados = $request->validate([
             'nome' => ['required', 'string', 'max:120'],
             'nome_social' => ['nullable', 'string', 'max:120'],
+            'cnpj' => ['nullable', 'digits:14'],
             'logo_url' => ['nullable', 'url:http,https', 'max:500', 'regex:/\.(png|jpe?g|webp|svg|gif)(\?.*)?$/i'],
+            'endereco.logradouro' => ['nullable', 'string', 'max:160'],
+            'endereco.numero' => ['nullable', 'string', 'max:20'],
+            'endereco.bairro' => ['nullable', 'string', 'max:80'],
+            'endereco.municipio' => ['nullable', 'string', 'max:80'],
+            'endereco.uf' => ['nullable', Rule::in(array_keys(Endereco::UFS))],
         ], [
             'nome.required' => 'Informe o nome fantasia do supermercado.',
+            'cnpj.digits' => 'O CNPJ deve ter 14 números.',
             'logo_url.url' => 'Informe um link válido, começando com http:// ou https://.',
             'logo_url.regex' => 'Use o link direto da imagem, que termina em .png, .jpg, .webp, .svg ou .gif.',
+            'endereco.uf.in' => 'Escolha uma UF da lista.',
         ]);
+
+        if (! empty($dados['cnpj'])) {
+            $dados['cnpj'] = preg_replace('/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/', '$1.$2.$3/$4-$5', $dados['cnpj']);
+        }
+
+        return $dados;
+    }
+
+    /** Cria ou atualiza o endereço do supermercado (campos vazios ficam nulos). */
+    private function guardarEndereco(array $dados, Supermercado $supermercado): void
+    {
+        $endereco = collect(['logradouro', 'numero', 'bairro', 'municipio', 'uf'])
+            ->mapWithKeys(fn (string $campo) => [$campo => filled($dados['endereco'][$campo] ?? null) ? trim($dados['endereco'][$campo]) : null])
+            ->all();
+
+        if (! $supermercado->endereco && collect($endereco)->filter()->isEmpty()) {
+            return;
+        }
+
+        $supermercado->endereco()->updateOrCreate([], $endereco);
     }
 
     /** Guarda o link da logo informado no formulário (vazio remove a logo). */
