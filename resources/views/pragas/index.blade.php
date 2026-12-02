@@ -13,15 +13,15 @@
             document.documentElement.classList.toggle('dark', tema === 'escuro');
         })();
     </script>
-    <title>Controle de Pragas - {{ $supermercado->nome_social ?: $supermercado->nome }}</title>
+    <title>Controle de Pragas - {{ $supermercado->nome_cliente }}</title>
     <script>document.documentElement.classList.add('js');</script>
     @vite(['resources/css/app.css', 'resources/js/carregando.js', 'resources/js/toast.js', 'resources/js/exportarDocxPragas.js', 'resources/js/maiusculas.js', 'resources/js/marcarAtualizado.js'])
     <script>
         // Dados das folhas para a exportação em Word (as seções são lidas da tela)
         window.AUDIX_PRAGAS = {
-            nomeSocial: @json($supermercado->nome_social),
+            nomeCliente: @json($supermercado->nome_cliente),
             logoUrl: @json($supermercado->logo_url),
-            nomeArquivo: @json('Planilha Pragas - '.$supermercado->nome),
+            nomeArquivo: @json('Planilha Pragas - '.$supermercado->nome_cliente),
             pragas: @json($pragas->map(fn ($p) => ['codigo' => $p->codigo, 'nome' => $p->nome, 'imagem' => $p->imagem_caminho])->values()),
         };
     </script>
@@ -559,7 +559,7 @@
 
                 <table class="topo">
                     <tr>
-                        <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ mb_strtoupper($supermercado->nome_social ?? '') }}</span></td>
+                        <td style="width:25%"><b>CLIENTE:</b><span class="valor">{{ mb_strtoupper($supermercado->nome_cliente) }}</span></td>
                         <td style="width:25%"><b>EMPRESA RESPONSÁVEL:</b></td>
                         <td style="width:25%"><b>SEÇÃO:</b><span class="valor" data-nome-folha>{{ $secao->nome }}</span></td>
                         <td style="width:25%"><b>ENCARREGADO:</b></td>

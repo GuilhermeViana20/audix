@@ -278,7 +278,7 @@ function gradeDeLinhas(folha, dias, alturaDaLinha, medidas) {
 }
 
 // Higiene: CLIENTE | ENCARREGADO | SETOR | MÊS/ANO e, abaixo, LOCAL | DATA
-function topoHigiene(folha, nomeSocial) {
+function topoHigiene(folha, nomeCliente) {
     const quarto = Math.floor(LARGURA / 4);
     const larguras = [quarto, quarto, quarto, LARGURA - 3 * quarto];
     const topo = { alinhamentoVertical: VerticalAlign.TOP, margemTopo: twips(4) };
@@ -286,7 +286,7 @@ function topoHigiene(folha, nomeSocial) {
     const esquerda = { tamanho: 9, negrito: true, alinhamento: AlignmentType.LEFT };
     return tabela([
         linhaTabela([
-            celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase()), { largura: larguras[0], ...topo }),
+            celula(campo('CLIENTE:', (nomeCliente || '').toUpperCase()), { largura: larguras[0], ...topo }),
             celula(campo('ENCARREGADO:'), { largura: larguras[1], ...topo }),
             celula(campo('SETOR:', folha.secao.nome), { largura: larguras[2], ...topo }),
             celula(campo('MÊS/ANO:'), { largura: larguras[3], ...topo }),
@@ -299,13 +299,13 @@ function topoHigiene(folha, nomeSocial) {
 }
 
 // Temperatura: CLIENTE | SETOR | RESPONSÁVEL | PERÍODO, 25% cada, numa linha só
-function topoTemperatura(folha, nomeSocial) {
+function topoTemperatura(folha, nomeCliente) {
     const quarto = Math.floor(LARGURA / 4);
     const larguras = [quarto, quarto, quarto, LARGURA - 3 * quarto];
     const topo = { alinhamentoVertical: VerticalAlign.TOP, margemTopo: twips(4) };
     return tabela([
         linhaTabela([
-            celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase()), { largura: larguras[0], ...topo }),
+            celula(campo('CLIENTE:', (nomeCliente || '').toUpperCase()), { largura: larguras[0], ...topo }),
             celula(campo('SETOR:', folha.secao.nome), { largura: larguras[1], ...topo }),
             celula(campo('RESPONSÁVEL:'), { largura: larguras[2], ...topo }),
             celula(campo('PERÍODO:'), { largura: larguras[3], ...topo }),
@@ -332,7 +332,7 @@ function tabelaLegenda(legenda) {
 
 // ---------- Temperatura, modelo equipamentos ----------
 // Topo 2x2 (CLIENTE | SETOR / MÊS/ANO | ENCARREGADO) com 60% e a legenda menor com 40%, lado a lado
-function topoEquipamentos(folha, nomeSocial, legenda) {
+function topoEquipamentos(folha, nomeCliente, legenda) {
     const vao = larguraPx(8);
     const larguraTopo = Math.round((LARGURA - vao) * 0.6);
     const larguraLegenda = LARGURA - vao - larguraTopo;
@@ -344,7 +344,7 @@ function topoEquipamentos(folha, nomeSocial, legenda) {
     // Cada linha do topo tem metade da altura da legenda (cabeçalho + 5 itens, o último em duas linhas)
     const topo = tabela([
         linhaTabela([
-            celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase(), fonteTopo), { largura: largurasTopo[0], ...noTopo }),
+            celula(campo('CLIENTE:', (nomeCliente || '').toUpperCase(), fonteTopo), { largura: largurasTopo[0], ...noTopo }),
             celula(campo('SETOR:', folha.titulo, fonteTopo), { largura: largurasTopo[1], ...noTopo }),
         ], 52),
         linhaTabela([
@@ -443,7 +443,7 @@ function gradesLadoALado(folha) {
  * @param {object} opcoes
  * @param {'higiene'|'temperatura'} opcoes.tipo
  * @param {string} opcoes.nomePlanilha  nome da planilha (título da higiene)
- * @param {string|null} opcoes.nomeSocial
+ * @param {string|null} opcoes.nomeCliente
  * @param {string|null} opcoes.logoUrl
  * @param {Array} opcoes.folhas          folhas já paginadas: { secao, titulo, linhas, grades } ou,
  *                                       no modelo equipamentos, { secao, titulo, equipamentos }
@@ -453,7 +453,7 @@ function gradesLadoALado(folha) {
  * @param {Array} [opcoes.legendaCurta]  legenda menor, em todas as folhas do modelo equipamentos
  * @param {string} opcoes.nomeArquivo
  */
-export async function exportarPlanilhaDocx({ tipo, nomePlanilha, nomeSocial, logoUrl, folhas, alturaDaLinha, legenda = [], modelo = 'padrao', legendaCurta = [], nomeArquivo }) {
+export async function exportarPlanilhaDocx({ tipo, nomePlanilha, nomeCliente, logoUrl, folhas, alturaDaLinha, legenda = [], modelo = 'padrao', legendaCurta = [], nomeArquivo }) {
     const temperatura = tipo === 'temperatura';
     const equipamentos = temperatura && modelo === 'equipamentos';
     const [logoAccp, logoSupermercado] = await Promise.all([carregarImagem('/images/acoop.png'), carregarImagem(logoUrl)]);
@@ -465,14 +465,14 @@ export async function exportarPlanilhaDocx({ tipo, nomePlanilha, nomeSocial, log
         ? [
             cabecalhoLogos({ logoAccp, logoSupermercado, titulo }),
             espaco(1),
-            topoEquipamentos(folha, nomeSocial, folha.legendaCurta ?? legendaCurta),
+            topoEquipamentos(folha, nomeCliente, folha.legendaCurta ?? legendaCurta),
             espaco(10),
             folha.metades ? gradesLadoALado(folha) : gradeEquipamentos(folha),
         ]
         : [
             cabecalhoLogos({ logoAccp, logoSupermercado, titulo }),
             espaco(1),
-            temperatura ? topoTemperatura(folha, nomeSocial) : topoHigiene(folha, nomeSocial),
+            temperatura ? topoTemperatura(folha, nomeCliente) : topoHigiene(folha, nomeCliente),
             // Uma grade por intervalo de dias (na temperatura, 1 a 16 e 17 a 31 podem dividir a folha)
             ...folha.grades.flatMap(dias => [
                 espaco(12),
@@ -496,11 +496,11 @@ export async function exportarPlanilhaDocx({ tipo, nomePlanilha, nomeSocial, log
  * @param {object} opcoes
  * @param {string[]} opcoes.secoes      nomes das seções (uma folha cada)
  * @param {Array} opcoes.pragas         { codigo, nome, imagem }
- * @param {string|null} opcoes.nomeSocial
+ * @param {string|null} opcoes.nomeCliente
  * @param {string|null} opcoes.logoUrl
  * @param {string} opcoes.nomeArquivo
  */
-export async function exportarPragasDocx({ secoes, pragas, nomeSocial, logoUrl, nomeArquivo }) {
+export async function exportarPragasDocx({ secoes, pragas, nomeCliente, logoUrl, nomeArquivo }) {
     const [logoAccp, logoSupermercado, ...imagens] = await Promise.all([
         carregarImagem('/images/acoop.png'),
         carregarImagem(logoUrl),
@@ -518,7 +518,7 @@ export async function exportarPragasDocx({ secoes, pragas, nomeSocial, logoUrl, 
         const esquerda = { tamanho: 10.5, negrito: true, alinhamento: AlignmentType.LEFT };
         const tabelaTopo = tabela([
             linhaTabela([
-                celula(campo('CLIENTE:', (nomeSocial || '').toUpperCase(), fonteTopo), { largura: largurasTopo[0], ...topo }),
+                celula(campo('CLIENTE:', (nomeCliente || '').toUpperCase(), fonteTopo), { largura: largurasTopo[0], ...topo }),
                 celula(campo('EMPRESA RESPONSÁVEL:', undefined, fonteTopo), { largura: largurasTopo[1], ...topo }),
                 celula(campo('SEÇÃO:', nomeSecao, fonteTopo), { largura: largurasTopo[2], ...topo }),
                 celula(campo('ENCARREGADO:', undefined, fonteTopo), { largura: largurasTopo[3], ...topo }),

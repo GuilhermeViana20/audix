@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -11,7 +12,11 @@ class Supermercado extends Model
 {
     protected $table = 'supermercados';
 
-    protected $fillable = ['nome', 'nome_social', 'cnpj', 'slug', 'logo_caminho'];
+    /**
+     * nome: nome fantasia (identifica o supermercado nas listas; "nome comercial" no manual);
+     * nome_planilha: CLIENTE no topo das planilhas; nome_social: razão social no manual.
+     */
+    protected $fillable = ['nome', 'nome_planilha', 'nome_social', 'cnpj', 'slug', 'logo_caminho'];
 
     protected static function booted(): void
     {
@@ -53,6 +58,21 @@ class Supermercado extends Model
         }
 
         return $planilha;
+    }
+
+    /** Ordena pelo nome usado nas planilhas (o mostrado nas listagens). */
+    public function scopeOrdenadoPorNomeCliente(Builder $consulta): Builder
+    {
+        return $consulta->orderByRaw("COALESCE(NULLIF(nome_planilha, ''), nome)");
+    }
+
+    /**
+     * Nome usado nas planilhas (CLIENTE) e nas listagens de supermercados:
+     * o nome para planilhas ou, se vazio, o nome fantasia.
+     */
+    public function getNomeClienteAttribute(): string
+    {
+        return $this->nome_planilha ?: (string) $this->nome;
     }
 
     /** Logo: o link da imagem informado no cadastro. */

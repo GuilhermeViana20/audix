@@ -31,7 +31,7 @@
 
                 <div class="flex h-28 items-center justify-center rounded-xl bg-offwhite p-4">
                     @if ($supermercado->logo_url)
-                        <img src="{{ $supermercado->logo_url }}" alt="Logo {{ $supermercado->nome }}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+                        <img src="{{ $supermercado->logo_url }}" alt="Logo {{ $supermercado->nome_cliente }}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
                              class="max-h-full max-w-full object-contain">
                     @else
                         <span class="text-xs font-bold tracking-wide text-grafite/40">SEM LOGO</span>
@@ -39,7 +39,7 @@
                 </div>
 
                 <div class="mt-4 flex flex-1 items-center justify-center text-center">
-                    <p class="text-base font-semibold">{{ $supermercado->nome }}</p>
+                    <p class="text-base font-semibold">{{ $supermercado->nome_cliente }}</p>
                 </div>
             </div>
         @if ($loop->last)

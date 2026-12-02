@@ -62,7 +62,7 @@
                 <col style="width:{{ $LARG_TOTAL - 3 * $QUARTO }}px;">
             </colgroup>
             <tr>
-                <td><b>CLIENTE:</b><span class="valor">{{ mb_strtoupper($supermercado->nome_social ?? '') }}</span></td>
+                <td><b>CLIENTE:</b><span class="valor">{{ mb_strtoupper($supermercado->nome_cliente) }}</span></td>
                 <td><b>ENCARREGADO:</b></td>
                 <td><b>SETOR:</b><span class="valor">{{ $secao->nome }}</span></td>
                 <td><b>MÊS/ANO:</b></td>

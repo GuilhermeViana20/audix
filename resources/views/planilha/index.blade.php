@@ -15,7 +15,7 @@
             document.documentElement.classList.toggle('dark', tema === 'escuro');
         })();
     </script>
-    <title>{{ $tipo === 'temperatura' ? 'Planilha Temperatura' : 'Planilha Limpeza' }} - {{ $supermercado?->nome }}</title>
+    <title>{{ $tipo === 'temperatura' ? 'Planilha Temperatura' : 'Planilha Limpeza' }} - {{ $supermercado?->nome_cliente }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/toast.js', 'resources/js/maiusculas.js'])
 </head>
 <body class="audix-shell xl:flex xl:h-screen xl:flex-col xl:overflow-hidden {{ $tipo === 'temperatura' ? 'tela-temperatura' : '' }} bg-offwhite text-grafite">
@@ -42,7 +42,8 @@
             embutido: true,
             nomeSupermercado: @json($supermercado?->nome),
             tipo: @json($tipo),
-            nomeArquivo: @json(($tipo === 'temperatura' ? 'Planilha Temperatura - ' : 'Planilha Limpeza - ') . ($supermercado?->nome)),
+            // Nome do PDF/Word: "<prefixo> - <nome para planilhas>" (o App.vue completa com o supermercado carregado)
+            prefixoArquivo: @json($tipo === 'temperatura' ? 'Planilha Temperatura' : 'Planilha Limpeza'),
         };
     </script>
     <script>

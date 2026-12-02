@@ -37,7 +37,7 @@ class PdfHigieneController extends Controller
         return Pdf::loadView('pdf.higiene', compact('paginas', 'supermercado', 'logoPath', 'acoopPath'))
             ->setOption('isRemoteEnabled', true)
             ->setPaper('a4', 'landscape')
-            ->stream('Planilha Limpeza - ' . $supermercado->nome . '.pdf');
+            ->stream('Planilha Limpeza - ' . $supermercado->nome_cliente . '.pdf');
     }
 
     private function dividirEmFolhas(Collection $linhas): array

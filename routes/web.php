@@ -20,7 +20,7 @@ Route::middleware('auth')->group(function () {
         abort_unless(array_key_exists($tipo, $tipos), 404);
 
         $nomeTipo = $tipos[$tipo];
-        $supermercados = \App\Models\Supermercado::orderBy('nome')->get(['id', 'nome', 'logo_caminho']);
+        $supermercados = \App\Models\Supermercado::ordenadoPorNomeCliente()->get(['id', 'nome', 'nome_planilha', 'logo_caminho']);
 
         // Marcações deste tipo: supermercado_id => data
         // (atualizado: card verde; onedrive: etiqueta azul "OneDrive")
