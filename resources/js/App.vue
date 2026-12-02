@@ -167,7 +167,11 @@ function folhasDeTemperatura(secao) {
     if (modeloEquipamentos.value) {
         // As linhas da seção são os equipamentos: viram colunas (os dias são as linhas da grade).
         // Faixas não entram neste modelo; muitos equipamentos continuam em outra folha.
-        const equipamentos = secao.linhas.filter(l => l.tipo !== 'grupo');
+        // "AUTOATENDIMENTO" é longo demais para a coluna e invade a vizinha: na folha vira "AUTOATEND"
+        // (o nome salvo não muda).
+        const equipamentos = secao.linhas
+            .filter(l => l.tipo !== 'grupo')
+            .map(l => ({ ...l, texto: String(l.texto ?? '').replace(/autoatendimento/gi, 'AUTOATEND') }));
         const grupos = [];
         for (let i = 0; i < equipamentos.length; i += EQUIPAMENTOS_POR_FOLHA) {
             grupos.push(equipamentos.slice(i, i + EQUIPAMENTOS_POR_FOLHA));
