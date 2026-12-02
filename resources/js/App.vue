@@ -1426,9 +1426,15 @@ onBeforeUnmount(() => {
     height: 100%;
 }
 
-/* Altura fixa para preencher MÊS/ANO e ENCARREGADO, mesmo quando a legenda do setor é curta (peixaria) */
+/* Altura fixa para preencher MÊS/ANO e ENCARREGADO, mesmo quando a legenda do setor é curta (peixaria).
+   Fonte maior que a do topo padrão: a grade de 16 dias deixa espaço sobrando na folha */
 .sheet .topo.temp.equip td {
-    height: 44px;
+    height: 52px;
+    font-size: 12px;
+}
+
+.sheet .topo.temp.equip .valor {
+    font-size: 13px;
 }
 
 /* A legenda fica com as linhas compactas, sem esticar até a altura do topo */
@@ -1443,10 +1449,10 @@ onBeforeUnmount(() => {
 .sheet .legenda-curta td {
     border: 1px solid #000;
     padding: 0 4px;
-    height: 13px;
+    height: 16px;
     text-align: left;
-    font-size: 9px;
-    line-height: 10px;
+    font-size: 11px;
+    line-height: 13px;
 }
 
 .sheet .legenda-curta th {
